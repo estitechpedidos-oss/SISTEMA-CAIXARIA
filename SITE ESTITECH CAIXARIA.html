@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Site</title>
+    <style>
+        /* Estilo do Pop-up de Bloqueio */
+        #bloqueio-tela {
+            display: none; /* Escondido por padrão */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95); /* Fundo escuro */
+            z-index: 9999; /* Fica acima de tudo */
+            color: white;
+            text-align: center;
+            padding-top: 20%;
+            font-family: Arial, sans-serif;
+        }
+
+        .mensagem-bloqueio {
+            background: #222;
+            padding: 40px;
+            border-radius: 10px;
+            display: inline-block;
+            border: 2px solid #ff4d4d;
+        }
+
+        h1 { color: #ff4d4d; }
+    </style>
+</head>
+<body>
+
+    <div id="conteudo-site">
+
+<head>
+<meta charset="UTF-8">
+<title>ESTITECH — Caixa v51 Info Real</title>
+
+<style>
+:root{
+  --bg:#0b0b0b;
+  --blue:#6ec6ff;
+  --text:#ffffff;
+  --border:#2a2a2a;
+  --input:#111;
+  --yellow: #ffbd2e;
+}
+body{margin:0;font-family:Arial;background:var(--bg);color:var(--text)}
+header{padding:18px 24px;border-bottom:1px solid var(--border)}
+#logo{
+  margin:0;
+  color:var(--blue);
+  letter-spacing:1px;
+  position:relative;
+  display:inline-block;
+  overflow:hidden;
+  border-radius: 4px; 
+}
+#logo::after{
+  content:"";
+  position:absolute;
+  top:0;left:-150%;
+  width:100%;height:100%;
+  background:linear-gradient(120deg, transparent, rgba(255,255,255,0.9), transparent);
+  transform: skewX(-20deg);
+}
+#logo.scan::after{animation:scan 0.8s ease-in-out}
+@keyframes scan{ 0%{left:-150%} 100%{left:150%} }
+
+.container{
+  display:grid;
+  grid-template-columns:320px 1fr;
+  gap:24px;
+  padding:24px
+}
+.panel{border:1px solid var(--border);padding:18px}
+label{font-size:11px;display:block;margin-top:10px;color:#888;text-transform:uppercase}
+input, select{
+  width:100%;
+  background:var(--input);
+  color:#fff;
+  border:1px solid var(--border);
+  padding:8px;
+  margin-top:4px;
+  border-radius:4px;
+  outline: none;
+  box-sizing: border-box; /* Garante que padding não estoure largura */
+}
+select { cursor: pointer; border-color: #444; }
+select:focus { border-color: var(--blue); }
+
+/* Texto de resultado calculado */
+.calc-info {
+  font-size: 10px;
+  color: var(--yellow);
+  margin-top: 4px;
+  display: block;
+  text-align: right;
+  font-family: monospace;
+}
+
+button{
+  margin-top:14px;
+  width:100%;
+  padding:12px;
+  border:1px solid var(--blue);
+  background:none;
+  color:var(--blue);
+  font-weight:bold;
+  cursor:pointer;
+  transition: 0.3s;
+  text-transform: uppercase;
+}
+button:hover{background:var(--blue);color:#000;box-shadow: 0 0 15px var(--blue);}
+#preview{background:#fff;border:1px solid var(--border);border-radius:8px}
+
+.input-group { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(-5px);} to { opacity:1; transform:translateY(0);} }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1 id="logo">ESTITECH</h1>
+</header>
+
+<div class="container">
+  <div class="panel">
+    <label>Largura Total (X)</label><input id="X" type="number" value="300" oninput="preview()">
+    <label>Profundidade Total (Y)</label><input id="Y" type="number" value="200" oninput="preview()">
+    <label>Altura (Z)</label><input id="Z" type="number" value="80" oninput="preview()">
+    <label>Espessura (T)</label><input id="T" type="number" value="6" oninput="preview()">
+    
+    <hr style="border:0; border-top:1px solid #222; margin:15px 0">
+    
+    <label style="color:var(--blue)">Modo de Cálculo</label>
+    <select id="MODE" onchange="toggleMode()">
+      <option value="qtd">Por Quantidade de Dedos</option>
+      <option value="manual" selected>Largura Dedos Manual (mm)</option>
+    </select>
+
+    <div id="group_qtd" class="input-group" style="display:none">
+      <label>Qtd. Dentes (Base)</label><input id="Q_BASE" type="number" value="5" oninput="preview()">
+      <span class="calc-info" id="INFO_Q_BASE"></span>
+
+      <label>Qtd. Dentes (Quinas)</label><input id="Q_CORNER" type="number" value="3" oninput="preview()">
+      <span class="calc-info" id="INFO_Q_CORNER"></span>
+    </div>
+
+    <div id="group_manual" class="input-group">
+      <label>Largura Alvo Base (mm)</label><input id="L_TARGET_BASE" type="number" value="30" oninput="preview()">
+      <span class="calc-info" id="INFO_L_BASE"></span>
+
+      <label>Largura Alvo Quinas (mm)</label><input id="L_TARGET_CORNER" type="number" value="40" oninput="preview()">
+      <span class="calc-info" id="INFO_L_CORNER"></span>
+    </div>
+
+    <button onclick="preview()">GERAR PROJETO</button>
+    <button onclick="downloadDXF(); scanLogo()" style="border-color:#555;color:#aaa">BAIXAR DXF</button>
+  </div>
+
+  <div class="panel">
+    <svg id="preview" width="100%" height="560"></svg>
+  </div>
+</div>
+
+<script>
+let dxfPolys=[];
+const svg=document.getElementById("preview");
+const V=id=>+document.getElementById(id).value;
+const setTxt=(id,txt)=>document.getElementById(id).innerText=txt;
+
+function scanLogo(){
+  const l=document.getElementById("logo");
+  l.classList.remove("scan");
+  void l.offsetWidth; 
+  l.classList.add("scan");
+}
+
+function toggleMode(){
+  const mode = document.getElementById("MODE").value;
+  document.getElementById("group_qtd").style.display = (mode === "qtd") ? "block" : "none";
+  document.getElementById("group_manual").style.display = (mode === "manual") ? "block" : "none";
+  preview(); 
+}
+
+// LÓGICA DE CÁLCULO
+function getSegments(totalLen, inputVal, mode) {
+    let count;
+    
+    if (mode === 'qtd') {
+        count = Math.max(1, Math.round(inputVal));
+    } else {
+        // MODO MANUAL (mm)
+        // Regra física: Minimo 1 dedo = 3 segmentos (Parede-Dente-Parede)
+        // Max Tamanho Possivel = totalLen / 3
+        let targetSize = Math.max(1, inputVal);
+        
+        // Quantos pares (Dente+Vão) cabem?
+        count = Math.floor(totalLen / (targetSize * 2));
+        
+        // Segurança: No mínimo 1 dente central
+        if (count < 1) count = 1; 
+    }
+    
+    // Impar: Madeira-Vão-Madeira
+    let numSegments = (count * 2) + 1;
+    let segLen = totalLen / numSegments;
+    
+    return { segLen, numSegments, count };
+}
+
+function ptsToPath(pts){
+  let d=`M ${pts[0][0]} ${pts[0][1]}`;
+  pts.slice(1).forEach(p=>d+=` L ${p[0]} ${p[1]}`);
+  return d+" Z";
+}
+
+function drawAnimatedPath(g,d,delay){
+  const p=document.createElementNS("http://www.w3.org/2000/svg","path");
+  p.setAttribute("d",d);
+  p.setAttribute("fill","rgba(110,198,255,0.02)");
+  p.setAttribute("stroke","#6ec6ff");
+  p.setAttribute("stroke-width","1.2");
+  const len=p.getTotalLength();
+  p.style.strokeDasharray=len;
+  p.style.strokeDashoffset=len;
+  g.appendChild(p);
+  setTimeout(()=>{
+    p.style.transition="stroke-dashoffset 1.2s ease";
+    p.style.strokeDashoffset="0";
+    setTimeout(()=>p.setAttribute("stroke","#111"),1200);
+  },delay);
+}
+
+function preview(){
+  // Não roda animação do logo no oninput, só no click
+  // scanLogo(); 
+  dxfPolys=[];
+  svg.innerHTML="";
+
+  const X=V("X"), Y=V("Y"), Z=V("Z"), T=V("T");
+  const mode = document.getElementById("MODE").value;
+  
+  let valBase, valCorner;
+  if(mode === 'qtd'){
+      valBase = V("Q_BASE");
+      valCorner = V("Q_CORNER");
+  } else {
+      valBase = V("L_TARGET_BASE");
+      valCorner = V("L_TARGET_CORNER");
+  }
+
+  const gap = 40; 
+  const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+  svg.appendChild(g);
+
+  // CÁLCULOS
+  let sX = getSegments(X, valBase, mode);
+  let sY = getSegments(Y, valBase, mode);
+  let sZ = getSegments(Z, valCorner, mode);
+
+  // ATUALIZA TEXTOS INFORMATIVOS (FEEDBACK VISUAL)
+  if(mode === 'qtd'){
+    setTxt("INFO_Q_BASE", `Tam. Real: ${sX.segLen.toFixed(2)} mm`);
+    setTxt("INFO_Q_CORNER", `Tam. Real: ${sZ.segLen.toFixed(2)} mm`);
+  } else {
+    setTxt("INFO_L_BASE", `Result: ${sX.count} dentes de ${sX.segLen.toFixed(2)} mm`);
+    setTxt("INFO_L_CORNER", `Result: ${sZ.count} dentes de ${sZ.segLen.toFixed(2)} mm`);
+  }
+
+  // --- DESENHO (IGUAL ANTERIOR) ---
+  let pBase = [[0,0]];
+  for(let i=0; i<sX.numSegments; i++) {
+      let x = (i+1)*sX.segLen, y = (i%2 !== 0) ? T : 0;
+      pBase.push([x - sX.segLen, y], [x, y]);
+  }
+  for(let i=0; i<sY.numSegments; i++) {
+      let y = (i+1)*sY.segLen, x = (i%2 !== 0) ? X-T : X;
+      pBase.push([x, y - sY.segLen], [x, y]);
+  }
+  for(let i=sX.numSegments-1; i>=0; i--) {
+      let x = i*sX.segLen, y = (i%2 !== 0) ? Y-T : Y;
+      pBase.push([x + sX.segLen, y], [x, y]);
+  }
+  for(let i=sY.numSegments-1; i>=0; i--) {
+      let y = i*sY.segLen, x = (i%2 !== 0) ? T : 0;
+      pBase.push([x, y + sY.segLen], [x, y]);
+  }
+
+  const getSideXPts = () => {
+    let pts = [[0,0]];
+    for(let i=0; i<sX.numSegments; i++) {
+        let x = (i+1)*sX.segLen, y = (i%2 !== 0) ? -T : 0;
+        pts.push([x - sX.segLen, y], [x, y]);
+    }
+    for(let i=0; i<sZ.numSegments; i++){
+        let z = (i+1)*sZ.segLen, x = (i%2 !== 0) ? X-T : X;
+        pts.push([x, i*sZ.segLen], [x, z]);
+    }
+    pts.push([X, Z], [0, Z]);
+    for(let i=sZ.numSegments-1; i>=0; i--){
+        let z = i*sZ.segLen, x = (i%2 !== 0) ? T : 0;
+        pts.push([x, (i+1)*sZ.segLen], [x, z]);
+    }
+    return pts;
+  };
+
+  const getSideYPts = () => {
+    let pts = [[0,0]];
+    for(let i=0; i<sY.numSegments; i++) {
+        let x = (i+1)*sY.segLen, y = (i%2 !== 0) ? -T : 0;
+        pts.push([x - sY.segLen, y], [x, y]);
+    }
+    for(let i=0; i<sZ.numSegments; i++){
+        let z = (i+1)*sZ.segLen, x = (i%2 !== 0) ? Y+T : Y;
+        pts.push([x, i*sZ.segLen], [x, z]);
+    }
+    pts.push([Y, Z], [0, Z]);
+    for(let i=sZ.numSegments-1; i>=0; i--){
+        let z = i*sZ.segLen, x = (i%2 !== 0) ? -T : 0;
+        pts.push([x, (i+1)*sZ.segLen], [x, z]);
+    }
+    return pts;
+  };
+
+  let pSideTop = getSideXPts().map(p => [p[0], -p[1] - gap]);
+  let pSideBottom = getSideXPts().map(p => [p[0], p[1] + Y + gap]);
+  let pSideLeft = getSideYPts().map(p => [-p[1] - gap, p[0]]);
+  let pSideRight = getSideYPts().map(p => [p[1] + X + gap, p[0]]);
+
+  const pieces = [pBase, pSideTop, pSideBottom, pSideLeft, pSideRight];
+
+  pieces.forEach((p,i)=>{
+    drawAnimatedPath(g, ptsToPath(p), i*250);
+    dxfPolys.push(p);
+  });
+
+  setTimeout(() => {
+    const box = g.getBBox();
+    const scale = Math.min(svg.clientWidth/(box.width+100), svg.clientHeight/(box.height+100));
+    const tx = (svg.clientWidth/2) - (box.x + box.width/2)*scale;
+    const ty = (svg.clientHeight/2) - (box.y + box.height/2)*scale;
+    g.setAttribute("transform", `translate(${tx}, ${ty}) scale(${scale})`);
+  }, 100);
+}
+
+function downloadDXF(){
+  let dxf="0\nSECTION\n2\nENTITIES\n";
+  dxfPolys.forEach(p=>{
+    dxf+="0\nPOLYLINE\n66\n1\n70\n1\n";
+    p.forEach(v=>{
+      dxf+=`0\nVERTEX\n10\n${v[0]}\n20\n${v[1]}\n`;
+    });
+    dxf+="0\nSEQEND\n";
+  });
+  dxf+="0\nENDSEC\n0\nEOF";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([dxf],{type:"application/dxf"}));
+  a.download="ESTITECH_BOX.dxf";
+  a.click();
+}
+
+window.onload = preview;
+</script>
+
+    <div id="bloqueio-tela">
+        <div class="mensagem-bloqueio">
+            <h1>Acesso Expirado</h1>
+            <p>O período de licenciamento para este site terminou.</p>
+            <p>Por favor, entre em contato com o desenvolvedor para renovar o acesso.</p>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURAÇÃO DA DATA (ANO, MÊS, DIA)
+        // Nota: O mês no JavaScript começa em 0 (Janeiro = 0, Fevereiro = 1, etc.)
+        // Ou você pode usar a string "AAAA-MM-DD" para facilitar.
+        // ==========================================
+        
+        const dataLimite = new Date("2026-01-29"); // AJUSTE AQUI A DATA DE EXPIRAÇÃO
+        const hoje = new Date();
+
+        // Se a data atual for maior que a data limite, exibe o bloqueio
+        if (hoje > dataLimite) {
+            document.getElementById('bloqueio-tela').style.display = 'block';
+            
+            // Opcional: Remove o scroll do corpo para impedir que vejam o site por baixo
+            document.body.style.overflow = 'hidden';
+            
+            // Opcional: Remove o conteúdo do site do DOM para maior segurança (evita "inspecionar elemento")
+            // document.getElementById('conteudo-site').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
